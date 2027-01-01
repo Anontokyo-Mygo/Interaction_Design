@@ -22,6 +22,7 @@ import { useWordStore } from '../../store/useWordStore';
 import type { NewCustomWordInput, WordBook, WordStatus } from '../../types';
 import { playSound } from '../../utils/feedback';
 import AddWordModal from './components/AddWordModal';
+import BookPreviewModal from './components/BookPreviewModal';
 import BookShelf from './components/BookShelf';
 import VocabHero from './components/VocabHero';
 import WordCard from './components/WordCard';
@@ -138,6 +139,7 @@ export default function VocabPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalInitialWord, setModalInitialWord] = useState('');
+  const [previewBook, setPreviewBook] = useState<WordBook | null>(null);
   const [highlightedWordId, setHighlightedWordId] = useState<string | null>(
     null,
   );
@@ -453,13 +455,14 @@ export default function VocabPage() {
         onQuickJump={(tab) => handleSwitchTab(tab, true)}
       />
 
-      {/* 二、我的词书横向书架 */}
+      {/* 二、我的词书翻页选择 */}
       <BookShelf
         books={books}
         words={words}
         wordStatus={wordStatus}
         currentBookId={currentBookId}
         onSelectBook={handleSelectBook}
+        onPreviewBook={(book) => setPreviewBook(book)}
       />
 
       {/* 三、生词本分组与检索 */}
@@ -758,6 +761,19 @@ export default function VocabPage() {
         palette={palette}
         onClose={() => setModalOpen(false)}
         onSubmit={handleCreateCustomWord}
+      />
+
+      {/* 词本内容预览抽屉 */}
+      <BookPreviewModal
+        book={previewBook}
+        words={words}
+        wordStatus={wordStatus}
+        favoriteSet={favoriteSet}
+        isCurrentBook={previewBook?.id === currentBookId}
+        palette={palette}
+        onClose={() => setPreviewBook(null)}
+        onSelectBook={handleSelectBook}
+        onToggleFavorite={handleToggleFavorite}
       />
     </div>
   );

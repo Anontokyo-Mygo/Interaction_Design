@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { WordBook, WordItem, WordStatus } from '../../../types';
 import { playSound } from '../../../utils/feedback';
 import { getBookCoverSkin, WORD_DISPLAY_FONT } from '../theme';
@@ -20,6 +20,7 @@ interface BookShelfProps {
   wordStatus: Record<string, WordStatus>;
   currentBookId: string;
   onSelectBook: (book: WordBook) => void;
+  onPreviewBook: (book: WordBook) => void;
 }
 
 function computeBookStats(
@@ -74,6 +75,7 @@ export default function BookShelf({
   wordStatus,
   currentBookId,
   onSelectBook,
+  onPreviewBook,
 }: BookShelfProps) {
   const initialIndex = Math.max(
     0,
@@ -260,7 +262,7 @@ export default function BookShelf({
                 />
               </div>
 
-              {/* 底行：词书状态计数 + 明确切换操作按钮 */}
+              {/* 底行：词书状态计数 + 预览词本 / 切换操作 */}
               <div className="mt-3.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                   <span>未学 {stats.fresh}</span>
@@ -269,19 +271,26 @@ export default function BookShelf({
                   </span>
                 </div>
 
-                {isCurrentBook ? (
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    正在学习此词书
-                  </span>
-                ) : (
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => onSelectBook(activeBook)}
-                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ${skin.activeBadge}`}
+                    onClick={() => onPreviewBook(activeBook)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.97] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
-                    切换为此词书
+                    <BookOpen className="h-3.5 w-3.5" />
+                    预览词本
                   </button>
-                )}
+
+                  {!isCurrentBook && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectBook(activeBook)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ${skin.activeBadge}`}
+                    >
+                      切换学习
+                    </button>
+                  )}
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>

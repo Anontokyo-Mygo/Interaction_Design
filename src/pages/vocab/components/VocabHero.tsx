@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { motion } from 'framer-motion';
-import { Feather, Flame, Sparkles, Star } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ThemePalette, VocabCollectionTab } from '../theme';
+import { WORD_DISPLAY_FONT } from '../theme';
 
 interface VocabHeroProps {
   totalWords: number;
@@ -25,60 +26,57 @@ export default function VocabHero({
   const gradientId = useId();
   const percent = totalWords > 0 ? Math.round((knownWords / totalWords) * 100) : 0;
 
-  // SVG 圆环参数
-  const size = 66;
-  const strokeWidth = 5.5;
+  const size = 68;
+  const strokeWidth = 5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - percent / 100);
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -6 }}
+      initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
-      className={`relative overflow-hidden rounded-[26px] border p-4 backdrop-blur-md transition-colors ${palette.heroSurface}`}
+      transition={{ duration: 0.25, ease: 'easeOut' }}
+      className="space-y-3"
     >
-      {/* 灵动漂浮水彩光斑 */}
-      <motion.div
-        aria-hidden="true"
-        animate={{ x: [0, 10, -4, 0], y: [0, -8, 6, 0], scale: [1, 1.08, 0.96, 1] }}
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        className={`pointer-events-none absolute -right-6 -top-8 h-32 w-32 rounded-full blur-2xl ${palette.heroBlobA}`}
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={{ x: [0, -10, 6, 0], y: [0, 8, -4, 0], scale: [1, 0.95, 1.06, 1] }}
-        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-        className={`pointer-events-none absolute -bottom-10 left-6 h-28 w-28 rounded-full blur-2xl ${palette.heroBlobB}`}
-      />
+      {/* 顶行：明确的大字号主标题，右方自然留白避开 Dev 悬浮按钮 */}
+      <div className="pr-16">
+        <p
+          style={{ fontFamily: WORD_DISPLAY_FONT }}
+          className="text-[11px] font-bold tracking-wider text-slate-400 dark:text-slate-500"
+        >
+          VOCABULARY LIBRARY
+        </p>
+        <h1 className="mt-0.5 text-[25px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+          词书与生词本
+        </h1>
+      </div>
 
-      {/* 主体：左文字 + 右侧圆环（顶部预留右侧 Dev 按钮呼吸空间） */}
-      <div className="relative z-10 flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="inline-flex items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-slate-600 shadow-sm backdrop-blur-sm dark:border-slate-700/80 dark:bg-slate-800/75 dark:text-slate-300">
-            <Feather className={`h-3 w-3 ${palette.accentText}`} />
-            <span>词迹 · 词库花园</span>
+      {/* 主概览卡片：大字号进度数字作为第一视觉锚点，下方 3 项次级数据可直达操作 */}
+      <div
+        className={`rounded-2xl border p-4 transition-colors ${palette.heroSurface}`}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              当前在学词书
+            </span>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="truncate text-[22px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {currentBookName}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+              全库已掌握{' '}
+              <span className="font-bold tabular-nums text-slate-900 dark:text-white">
+                {knownWords}
+              </span>{' '}
+              / {totalWords} 词
+            </p>
           </div>
 
-          <h1 className="mt-2 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            词书与生词本
-          </h1>
-
-          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <span>正在精读</span>
-            <span
-              className={`inline-flex items-center gap-0.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${palette.softBadge}`}
-            >
-              <Sparkles className="h-2.5 w-2.5" />
-              {currentBookName}
-            </span>
-          </p>
-        </div>
-
-        {/* 灵动环形总掌握率（向下微偏，完全避开右上角 Dev 悬浮球） */}
-        <div className="mt-4 flex shrink-0 flex-col items-center">
-          <div className="relative flex items-center justify-center">
+          {/* 右侧总掌握率圆环：以 22px 粗体数字成为一眼可见的核心状态 */}
+          <div className="relative flex shrink-0 items-center justify-center">
             <svg width={size} height={size} className="-rotate-90">
               <defs>
                 <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -92,7 +90,7 @@ export default function VocabHero({
                 r={radius}
                 fill="none"
                 strokeWidth={strokeWidth}
-                className="stroke-slate-200/75 dark:stroke-slate-700/70"
+                className="stroke-slate-200/80 dark:stroke-slate-700/70"
               />
               <motion.circle
                 cx={size / 2}
@@ -105,79 +103,76 @@ export default function VocabHero({
                 strokeDasharray={circumference}
                 initial={{ strokeDashoffset: circumference }}
                 animate={{ strokeDashoffset: dashOffset }}
-                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+                transition={{ type: 'spring', stiffness: 130, damping: 22 }}
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-sm font-extrabold tabular-nums leading-none text-slate-900 dark:text-white">
+              <span
+                style={{ fontFamily: WORD_DISPLAY_FONT }}
+                className="text-[18px] font-extrabold tabular-nums leading-none text-slate-900 dark:text-white"
+              >
                 {percent}%
               </span>
-              <span className="mt-0.5 text-[9px] font-medium text-slate-400 dark:text-slate-400">
-                总掌握
+              <span className="mt-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                掌握率
               </span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* 底部 3 枚轻玻璃快捷胶囊（可直接点击跳转对应生词本） */}
-      <div className="relative z-10 mt-3.5 grid grid-cols-3 gap-2">
-        <button
-          type="button"
-          onClick={() => onQuickJump('book')}
-          className="group flex items-center justify-between rounded-2xl border border-white/80 bg-white/75 px-2.5 py-2 text-left shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-[0.97] dark:border-slate-700/70 dark:bg-slate-800/65 dark:hover:bg-slate-800"
-        >
-          <div>
-            <div className="text-[10px] font-medium text-slate-400 dark:text-slate-400">
-              已掌握
-            </div>
-            <div className="mt-0.5 text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+        {/* 次级快捷入口：用数字大于标签的对比引导点击跳转 */}
+        <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200/70 border-t border-slate-200/70 pt-3 dark:divide-slate-700/70 dark:border-slate-700/70">
+          <button
+            type="button"
+            onClick={() => onQuickJump('book')}
+            className="group flex flex-col items-start pr-2 text-left transition active:opacity-75"
+          >
+            <span
+              style={{ fontFamily: WORD_DISPLAY_FONT }}
+              className="text-[22px] font-extrabold tabular-nums leading-none text-emerald-600 dark:text-emerald-400"
+            >
               {knownWords}
-              <span className="text-[10px] font-medium text-slate-400">
-                /{totalWords}
-              </span>
-            </div>
-          </div>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-300">
-            <Sparkles className="h-3 w-3" />
-          </span>
-        </button>
+            </span>
+            <span className="mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-slate-600 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">
+              已掌握
+              <ChevronRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onQuickJump('favorites')}
-          className="group flex items-center justify-between rounded-2xl border border-white/80 bg-white/75 px-2.5 py-2 text-left shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-[0.97] dark:border-slate-700/70 dark:bg-slate-800/65 dark:hover:bg-slate-800"
-        >
-          <div>
-            <div className="text-[10px] font-medium text-slate-400 dark:text-slate-400">
-              收藏生词
-            </div>
-            <div className="mt-0.5 text-sm font-extrabold tabular-nums text-amber-500 dark:text-amber-400">
+          <button
+            type="button"
+            onClick={() => onQuickJump('favorites')}
+            className="group flex flex-col items-start px-3 text-left transition active:opacity-75"
+          >
+            <span
+              style={{ fontFamily: WORD_DISPLAY_FONT }}
+              className="text-[22px] font-extrabold tabular-nums leading-none text-amber-500 dark:text-amber-400"
+            >
               {favoriteCount}
-            </div>
-          </div>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-50 text-amber-500 dark:bg-amber-500/15 dark:text-amber-300">
-            <Star className="h-3 w-3 fill-current" />
-          </span>
-        </button>
+            </span>
+            <span className="mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-slate-600 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">
+              收藏生词
+              <ChevronRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onQuickJump('wrong')}
-          className="group flex items-center justify-between rounded-2xl border border-white/80 bg-white/75 px-2.5 py-2 text-left shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-[0.97] dark:border-slate-700/70 dark:bg-slate-800/65 dark:hover:bg-slate-800"
-        >
-          <div>
-            <div className="text-[10px] font-medium text-slate-400 dark:text-slate-400">
-              待攻克
-            </div>
-            <div className="mt-0.5 text-sm font-extrabold tabular-nums text-rose-500 dark:text-rose-400">
+          <button
+            type="button"
+            onClick={() => onQuickJump('wrong')}
+            className="group flex flex-col items-start pl-3 text-left transition active:opacity-75"
+          >
+            <span
+              style={{ fontFamily: WORD_DISPLAY_FONT }}
+              className="text-[22px] font-extrabold tabular-nums leading-none text-rose-500 dark:text-rose-400"
+            >
               {wrongCount}
-            </div>
-          </div>
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-50 text-rose-500 dark:bg-rose-500/15 dark:text-rose-300">
-            <Flame className="h-3 w-3" />
-          </span>
-        </button>
+            </span>
+            <span className="mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold text-slate-600 group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">
+              待攻克错题
+              <ChevronRight className="h-3 w-3 opacity-60 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
+        </div>
       </div>
     </motion.header>
   );
